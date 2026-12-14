@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="CampusPulse is an offline student exam-load balancer, GPA what-if simulator, and club-time guardian.">
+  <title>CampusPulse — Exam Load, GPA What-If & Club-Time Guardian</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+
+  <header class="app-header">
+    <div class="brand" aria-label="CampusPulse home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="38" height="38" focusable="false">
+          <path d="M8 29.5 18 10l8.5 17L34 15l6 14.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 37h34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+        </svg>
+      </span>
+      <span>
+        <strong>CampusPulse</strong>
+        <small>offline student workload control</small>
+      </span>
+    </div>
+
+    <nav class="quick-nav" aria-label="Dashboard sections">
+      <a href="#gpa">GPA</a>
+      <a href="#what-if">What-if</a>
+      <a href="#workload">Workload</a>
+      <a href="#time-guardian">Time guardian</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="ghost-button" type="button" id="resetAppButton">Reset demo</button>
+      <button class="theme-toggle" type="button" id="themeToggle" aria-pressed="true">
+        <span class="theme-toggle__icon" aria-hidden="true"></span>
+        <span id="themeToggleLabel">Light theme</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="app-shell">
+    <section class="hero panel" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow">Built for unihacks · offline-first · private by default</p>
+        <h1 id="heroTitle">Know whether this week is survivable before it starts.</h1>
+        <p class="hero-text">
+          CampusPulse combines exact GPA math, honest final-exam target solving, a fourteen-day crunch forecast,
+          and a sleep-protecting activity budget in one local-only dashboard.
+        </p>
+      </div>
+      <div class="preset-card" aria-labelledby="presetTitle">
+        <h2 id="presetTitle">Load a realistic student preset</h2>
+        <div class="preset-actions" role="group" aria-label="Student presets">
+          <button type="button" class="preset-button" data-preset="apExamWeek">
+            <strong>AP/Honors Exam Week</strong>
+            <span>rigorous classes, close deadlines, activity constraints</span>
+          </button>
+          <button type="button" class="preset-button" data-preset="balancedSemester">
+            <strong>Balanced Semester</strong>
+            <span>steady coursework with breathing room</span>
+          </button>
+          <button type="button" class="preset-button" data-preset="finalsCrunch">
+            <strong>Finals Crunch</strong>
+            <span>stacked exams and a genuinely overloaded week</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="metric-grid" aria-label="Key student metrics">
+      <article class="metric-card">
+        <span class="metric-label">Weighted GPA</span>
+        <strong id="metricWeightedGpa">—</strong>
+        <span class="metric-note" id="metricCourseCount">No courses yet</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Unweighted GPA</span>
+        <strong id="metricUnweightedGpa">—</strong>
+        <span class="metric-note">exact quality-point average</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Crunch days</span>
+        <strong id="metricCrunchDays">—</strong>
+        <span class="metric-note" id="metricPeakDay">next 14 days</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Free study capacity</span>
+        <strong id="metricFreeHours">—</strong>
+        <span class="metric-note">per week at the safe daily cap</span>
+      </article>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="panel card" id="gpa" aria-labelledby="gpaTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Academic engine</p>
+            <h2 id="gpaTitle">Weighted & unweighted GPA</h2>
+          </div>
+          <button type="button" class="ghost-button" id="addCourseButton">Add course</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="editor-table" aria-describedby="gpaHelp">
+            <thead>
+              <tr>
+                <th scope="col">Course</th>
+                <th scope="col">Credits</th>
+                <th scope="col">Grade</th>
+                <th scope="col">Level</th>
+                <th scope="col"><span class="visually-hidden">Remove</span></th>
+              </tr>
+            </thead>
+            <tbody id="courseRows"></tbody>
+          </table>
+        </div>
+        <p class="help-text" id="gpaHelp">
+          Grades may be letters (A-, B+) or percentages. AP/IB receives +1.0 and Honors receives +0.5 in the weighted view.
+        </p>
+
+        <div class="gpa-readout" aria-live="polite">
+          <div>
+            <span>Weighted</span>
+            <strong id="weightedGpaOut">—</strong>
+          </div>
+          <div>
+            <span>Unweighted</span>
+            <strong id="unweightedGpaOut">—</strong>
+          </div>
+          <div>
+            <span>Credits</span>
+            <strong id="creditsOut">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel card" id="what-if" aria-labelledby="whatIfTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Honest target solver</p>
+            <h2 id="whatIfTitle">GPA what-if simulator</h2>
+          </div>
+          <span class="status-pill" id="targetStatusPill">—</span>
+        </div>
+
+        <div class="segmented-control" role="group" aria-label="Target solver mode">
+          <button type="button" data-solver-mode="final" aria-pressed="true">Final exam</button>
+          <button type="button" data-solver-mode="assignments" aria-pressed="false">Remaining assignments</button>
+        </div>
+
+        <div class="slider-stack">
+          <label class="range-row" for="currentAverageSlider">
+            <span>Current class average <output id="currentAverageOut" for="currentAverageSlider">89%</output></span>
+            <input type="range" id="currentAverageSlider" min="0" max="100" step="0.5" value="89">
+          </label>
+          <label class="range-row" for="completedWeightSlider">
+            <span>Completed coursework weight <output id="completedWeightOut" for="completedWeightSlider">70%</output></span>
+            <input type="range" id="completedWeightSlider" min="0" max="100" step="1" value="70">
+          </label>
+          <label class="range-row" id="finalWeightRow" for="finalWeightSlider">
+            <span>Final exam weight <output id="finalWeightOut" for="finalWeightSlider">30%</output></span>
+            <input type="range" id="finalWeightSlider" min="0" max="100" step="1" value="30">
+          </label>
+          <label class="input-row" id="assignmentWeightsRow" for="assignmentWeightsInput" hidden>
+            <span>Remaining assignment weights</span>
+            <input type="text" id="assignmentWeightsInput" inputmode="decimal" placeholder="10,10,10" aria-describedby="assignmentWeightsHelp">
+            <small id="assignmentWeightsHelp">Comma-separated percentages of the total course grade. The result is the minimum average needed across them.</small>
+          </label>
+          <label class="select-row" for="targetGradeSelect">
+            <span>Target grade</span>
+            <select id="targetGradeSelect">
+              <option value="A">A · 93%</option>
+              <option value="A-">A- · 90%</option>
+              <option value="B+">B+ · 87%</option>
+              <option value="B">B · 83%</option>
+              <option value="B-">B- · 80%</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="target-result" id="targetResult" aria-live="polite">
+          <div class="score-dial" id="scoreDial" role="img" aria-label="Required final score">
+            <span id="requiredScoreOut">—</span>
+          </div>
+          <div>
+            <strong id="targetHeadline">Adjust the sliders</strong>
+            <p id="targetMessage">The solver reports impossible targets instead of pretending they are achievable.</p>
+            <dl class="mini-facts">
+              <div><dt>Best possible</dt><dd id="maxPossibleOut">—</dd></div>
+              <div><dt>Floor with zero</dt><dd id="minPossibleOut">—</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel card wide" id="workload" aria-labelledby="workloadTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">14-day forecast</p>
+            <h2 id="workloadTitle">Exam & assignment crunch detector</h2>
+          </div>
+          <label class="date-label" for="startDateInput">
+            Start date
+            <input type="date" id="startDateInput">
+          </label>
+        </div>
+
+        <div class="workload-layout">
+          <div class="task-editor">
+            <div class="table-wrap">
+              <table class="editor-table" aria-describedby="taskHelp">
+                <thead>
+                  <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Due</th>
+                    <th scope="col">Difficulty</th>
+                    <th scope="col">Weight</th>
+                    <th scope="col">Hours</th>
+                    <th scope="col"><span class="visually-hidden">Remove</span></th>
+                  </tr>
+                </thead>
+                <tbody id="taskRows"></tbody>
+              </table>
+            </div>
+            <p class="help-text" id="taskHelp">
+              Study hours are distributed backward from each due date. Priority uses assessment weight × difficulty × days left.
+            </p>
+            <button type="button" class="ghost-button" id="addTaskButton">Add exam or assignment</button>
+          </div>
+
+          <div class="heatmap-panel">
+            <div class="heatmap-header">
+              <h3>Workload heatmap</h3>
+              <div class="heatmap-legend" aria-label="Heatmap legend">
+                <span><i class="legend-swatch ok"></i> safe</span>
+                <span><i class="legend-swatch moderate"></i> over cap</span>
+                <span><i class="legend-swatch high"></i> heavy</span>
+                <span><i class="legend-swatch critical"></i> critical</span>
+              </div>
+            </div>
+            <div id="heatmapContainer" class="heatmap-container"></div>
+            <aside class="day-detail" id="dayDetail" aria-live="polite">
+              <strong>Select a day</strong>
+              <p>Click or tab through the heatmap to inspect study blocks, commitments, and capacity.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel card" id="time-guardian" aria-labelledby="guardianTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Sleep-protected planning</p>
+            <h2 id="guardianTitle">Club-time guardian</h2>
+          </div>
+          <span class="status-pill" id="scheduleRealisticPill">—</span>
+        </div>
+
+        <div class="guardian-controls">
+          <label for="sleepInput">Sleep / night
+            <input type="number" id="sleepInput" min="0" max="16" step="0.5">
+          </label>
+          <label for="personalInput">Meals + personal / day
+            <input type="number" id="personalInput" min="0" max="8" step="0.25">
+          </label>
+          <label for="capInput">Max study cap / day
+            <input type="number" id="capInput" min="1" max="12" step="0.5">
+          </label>
+        </div>
+
+        <div class="table-wrap compact">
+          <table class="editor-table" aria-describedby="commitmentHelp">
+            <thead>
+              <tr>
+                <th scope="col">Commitment</th>
+                <th scope="col">Kind</th>
+                <th scope="col">Days</th>
+                <th scope="col">Hours</th>
+                <th scope="col"><span class="visually-hidden">Remove</span></th>
+              </tr>
+            </thead>
+            <tbody id="commitmentRows"></tbody>
+          </table>
+        </div>
+        <p class="help-text" id="commitmentHelp">Use comma-separated day abbreviations such as “Mon,Wed,Fri”.</p>
+        <button type="button" class="ghost-button" id="addCommitmentButton">Add commitment</button>
+
+        <div class="budget-layout">
+          <div id="budgetChart" class="budget-chart" role="img" aria-label="Weekly time allocation chart"></div>
+          <div>
+            <h3>Weekly budget</h3>
+            <ul class="budget-list" id="budgetList"></ul>
+          </div>
+        </div>
+        <div class="warnings" id="scheduleWarnings" aria-live="polite"></div>
+      </section>
+
+      <section class="panel card" id="insights" aria-labelledby="insightsTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Actionable output</p>
+            <h2 id="insightsTitle">Plan insights & export</h2>
+          </div>
+        </div>
+        <div class="insight-list" id="insightList" aria-live="polite"></div>
+        <div class="export-actions">
+          <button type="button" class="primary-button" id="downloadJsonButton">Download JSON</button>
+          <button type="button" class="primary-button" id="downloadIcsButton">Download ICS calendar</button>
+        </div>
+        <details class="data-preview">
+          <summary>Preview current export payload</summary>
+          <pre id="jsonPreview" tabindex="0"></pre>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <noscript>
+    <div class="noscript-warning">CampusPulse needs JavaScript because every calculation runs locally in your browser.</div>
+  </noscript>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
